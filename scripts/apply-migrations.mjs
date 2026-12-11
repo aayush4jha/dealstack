@@ -35,7 +35,9 @@ await client.query(`
   );
 `);
 
-const files = (await readdir(DIR)).filter((f) => f.endsWith(".sql")).sort();
+const files = (await readdir(DIR))
+  .filter((f) => f.endsWith(".sql") && !f.startsWith("rollback_"))
+  .sort();
 const applied = new Set(
   (await client.query("select filename from public._dealstack_migrations")).rows.map((r) => r.filename),
 );

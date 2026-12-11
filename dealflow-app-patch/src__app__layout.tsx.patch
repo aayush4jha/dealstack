@@ -1,0 +1,20 @@
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -14,10 +14,15 @@ const uiFont = Instrument_Sans({ subsets: ["latin"], variable: "--font-ui", disp
+ const displayFont = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display", display: "swap" });
+ const codeFont = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
+
++// On Dealstack the title and branding are per-tenant. The static metadata
++// below is the SaaS-level fallback used only when there is no signed-in
++// user and no active organization. The runtime (ClientBrand) swaps it as
++// soon as the context resolves.
++const BRAND = process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Dealstack';
+ export const metadata: Metadata = {
+-  title: "Dholakia Ventures — Deal Flow Management",
+-  description: "Pre-investment assessment pipeline management for Dholakia Ventures",
++  title: `${BRAND} — Deal Flow Management`,
++  description: `Pre-investment assessment pipeline management.`,
+ };
+
+ export default function RootLayout({
+   children,

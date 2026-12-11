@@ -1,0 +1,27 @@
+--- a/src/lib/supabase/server.ts
++++ b/src/lib/supabase/server.ts
+@@ -3,6 +3,12 @@ import { cookies } from 'next/headers';
+
+ export async function createClient() {
+   const cookieStore = await cookies();
++  // The current acting org for this request. Set on the SaaS marketing
++  // domain during signup / org-switch; readable on the apex. Pushed into
++  // the Supabase client's auth claim so `current_org_id()` in Postgres
++  // picks it up for RLS.
++  const currentOrg =
++    cookieStore.get('dealstack_current_org')?.value ?? '';
+
+   return createServerClient(
+     process.env.NEXT_PUBLIC_SUPABASE_URL!,
+@@ -19,6 +25,13 @@ export async function createClient() {
+           }
+         },
+       },
++      // Per-request header that current_org_id() reads. Supabase forwards
++      // it as a JWT claim override on the request.
++      global: currentOrg
++        ? { headers: { 'x-current-org': currentOrg } }
++        : undefined,
+     }
+   );
+ }

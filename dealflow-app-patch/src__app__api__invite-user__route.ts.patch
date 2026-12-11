@@ -1,0 +1,18 @@
+--- a/src/app/api/invite-user/route.ts
++++ b/src/app/api/invite-user/route.ts
+@@ -29,7 +29,13 @@ export async function POST(req: NextRequest) {
+   }
+
+   const { email, role, permissions } = await req.json();
+-  const ORGANIZATION_ID = '00000000-0000-0000-0000-000000000001';
++  // The inviter's current organization. Read from the acting admin's
++  // membership — never a constant. On Dealstack this is populated by the
++  // `dealstack_current_org` cookie set when the user picked an org, and
++  // falls back to their profile.default_organization_id.
++  const ORGANIZATION_ID = auth.actor.organizationId;
++  if (!ORGANIZATION_ID) {
++    return NextResponse.json({ error: 'No active organization' }, { status: 400 });
++  }
+
+   if (!email || !role) {
+     return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });

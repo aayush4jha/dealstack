@@ -1,0 +1,20 @@
+--- a/src/components/layout/Sidebar.tsx
++++ b/src/components/layout/Sidebar.tsx
+@@ -36,6 +36,8 @@ export default function Sidebar() {
+     const [collapsed, setCollapsed] = useState(false);
+     const [paletteOpen, setPaletteOpen] = useState(false);
+     const { user, signOut } = useAppContext();
++    // On Dealstack, the sidebar brand = active org's display name/logo.
++    const brand = user?.organization?.name ?? process.env.NEXT_PUBLIC_BRAND_NAME ?? 'Dealstack';
+
+     // One subject, matching what middleware and the API evaluate, so a link
+     // is shown exactly when the page behind it is actually reachable.
+@@ -92,7 +94,7 @@ export default function Sidebar() {
+             <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
+                 <div className="sidebar-header">
+                     <Link href="/" className="sidebar-brand" aria-label="Home">
+-                        <span className="sidebar-brand-text">Dholakia Ventures</span>
++                        <span className="sidebar-brand-text">{brand}</span>
+                     </Link>
+                     <button
+                         className="sidebar-collapse-btn"

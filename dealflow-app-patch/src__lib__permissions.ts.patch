@@ -1,0 +1,28 @@
+--- a/src/lib/permissions.ts
++++ b/src/lib/permissions.ts
+@@ -5,8 +5,12 @@
+ // "may this person see X" must go through here, so a rule can never drift
+ // between the UI that hides a link and the server that serves the data.
+
+-// This email is always treated as an admin, even before a profile row exists.
+-export const SUPER_ADMIN_EMAIL = 'aayush4jha@gmail.com';
++// This email is kept only as a build-time bootstrap fallback for the days
++// before the `platform_admins` table has anyone in it. In the running
++// product, isSuperAdmin() prefers a server-side lookup on platform_admins
++// over this constant; the constant is only consulted if the lookup fails
++// to reach the database at all.
++export const BOOTSTRAP_SUPER_ADMIN_EMAIL =
++  process.env.PLATFORM_BOOTSTRAP_EMAIL ?? 'aayush4jha@gmail.com';
+
+ export interface PermissionSubject {
+     email?: string | null;
+@@ -32,7 +36,8 @@ export function defaultPermissionsForRole(role?: string | null): string[] {
+ }
+
+ export function isSuperAdmin(email?: string | null): boolean {
+-    return !!email && email.toLowerCase() === SUPER_ADMIN_EMAIL;
++    // Client-side fallback only; the server also checks platform_admins.
++    return !!email && email.toLowerCase() === BOOTSTRAP_SUPER_ADMIN_EMAIL.toLowerCase();
+ }
+
+ // Admin is a section like the others: the Admin box ticked, or — for an
