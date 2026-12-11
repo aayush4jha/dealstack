@@ -1,0 +1,99 @@
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+.admin-sidebar {
+  background: var(--c-bg-subtle);
+  border-right: 1px solid var(--c-border);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.admin-sidebar nav a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--c-fg-muted);
+  font-size: 14px;
+}
+.admin-sidebar nav a:hover {
+  background: var(--c-bg-muted);
+  color: var(--c-fg);
+}
+.admin-main {
+  padding: 32px 40px;
+  max-width: 1200px;
+  width: 100%;
+}
+.admin-main h1 { font-size: 32px; margin-bottom: 8px; }
+.admin-main > header { margin-bottom: 32px; }
+.admin-main > header p { color: var(--c-fg-subtle); font-size: 14px; margin: 0; }
+
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.kpi {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+}
+.kpi .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--c-fg-subtle);
+  margin-bottom: 8px;
+}
+.kpi .value {
+  font-family: var(--font-display);
+  font-size: 32px;
+  letter-spacing: -0.02em;
+}
+.kpi .delta { font-size: 12px; color: var(--c-success); margin-top: 4px; }
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.admin-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-fg-subtle);
+  font-weight: 500;
+  background: var(--c-bg-subtle);
+  border-bottom: 1px solid var(--c-border);
+}
+.admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--c-border);
+}
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover td { background: var(--c-bg-subtle); }
+
+@media (max-width: 960px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .admin-sidebar { position: static; height: auto; }
+  .admin-kpis { grid-template-columns: repeat(2, 1fr); }
+}
