@@ -1,6 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyWebhookSignature } from "@/lib/razorpay/client";
 import { createServiceClient } from "@/lib/supabase/server";
+import { sendEmail } from "@/lib/email/send";
+import {
+  subscriptionActivated, paymentFailed, invoicePaid, subscriptionCancelled,
+} from "@/lib/email/templates";
+
+async function emailOwner(
+  service: ReturnType<typeof createServiceClient>,
+  organizationId: string,
+  mail: { subject: string; html: string; text: string },
+) {
+  const { data } = await service.from("memberships")
+    .select("profiles ( email ), organizations ( name )")
+    .eq("organization_id", organizationId).eq("is_owner", true).eq("status", "active")
+    .limit(1).single();
+  const email = (data?.profiles as unknown as { email?: string } | null)?.email;
+  if (email) await sendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+}
 
 /**
  * Razorpay webhook receiver. Events we care about:
@@ -51,9 +68,31 @@ export async function POST(req: NextRequest) {
     if (period_end) updates.current_period_end = period_end;
     if (event.event === "subscription.cancelled") updates.cancelled_at = new Date().toISOString();
 
-    await service.from("subscriptions")
+    const { data: subRow } = await service.from("subscriptions")
       .update(updates)
-      .eq("provider_subscription_id", sub.id);
+      .eq("provider_subscription_id", sub.id)
+      .select("organization_id, plans ( name ), current_period_end")
+      .single();
+
+    if (subRow) {
+      const orgId = subRow.organization_id;
+      const { data: org } = await service.from("organizations").select("name").eq("id", orgId).single();
+      const orgName = org?.name ?? "your workspace";
+      const planName = (subRow.plans as unknown as { name?: string } | null)?.name ?? "";
+
+      if (event.event === "subscription.activated") {
+        const t = subscriptionActivated({ orgName, planName });
+        await emailOwner(service, orgId, t);
+      }
+      if (event.event === "subscription.cancelled") {
+        const t = subscriptionCancelled({ orgName, periodEnd: subRow.current_period_end });
+        await emailOwner(service, orgId, t);
+      }
+      if (event.event === "subscription.halted") {
+        const t = paymentFailed({ orgName });
+        await emailOwner(service, orgId, t);
+      }
+    }
   }
 
   // Payment events → write an invoice row (best-effort).
@@ -74,6 +113,17 @@ export async function POST(req: NextRequest) {
           provider_invoice_id: pay.id,
           paid_at: pay.status === "captured" ? new Date().toISOString() : null,
         });
+        if (pay.status === "captured") {
+          const { data: org } = await service.from("organizations").select("name").eq("id", s.organization_id).single();
+          const t = invoicePaid({
+            orgName: org?.name ?? "your workspace",
+            amount: pay.amount / 100,
+            currency: pay.currency,
+            invoiceNumber: null,
+            pdfUrl: null,
+          });
+          await emailOwner(service, s.organization_id, t);
+        }
       }
     }
   }
